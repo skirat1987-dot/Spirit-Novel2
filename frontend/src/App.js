@@ -1,56 +1,43 @@
-import { useEffect } from "react";
+import React from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { Toaster } from "sonner";
+import { AuthProvider } from "./contexts/AuthContext";
+import Navbar from "./components/Navbar";
+import Landing from "./pages/Landing";
+import Auth from "./pages/Auth";
+import Library from "./pages/Library";
+import NovelDetail from "./pages/NovelDetail";
+import Reader from "./pages/Reader";
+import WriterHall from "./pages/WriterHall";
+import Community from "./pages/Community";
+import Guilds from "./pages/Guilds";
+import Wallet from "./pages/Wallet";
+import Admin from "./pages/Admin";
+import Dashboard from "./pages/Dashboard";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
+export default function App() {
   return (
-    <div>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <div className="App">
+    <AuthProvider>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
+        <div className="App">
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/library" element={<Library />} />
+            <Route path="/novel/:id" element={<NovelDetail />} />
+            <Route path="/read/:id" element={<Reader />} />
+            <Route path="/writer" element={<WriterHall />} />
+            <Route path="/community" element={<Community />} />
+            <Route path="/guilds" element={<Guilds />} />
+            <Route path="/wallet" element={<Wallet />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+          </Routes>
+          <Toaster theme="dark" position="top-right" richColors />
+        </div>
       </BrowserRouter>
-    </div>
+    </AuthProvider>
   );
 }
-
-export default App;

@@ -1,0 +1,49 @@
+{
+  "summary": "Backend smoke test for Spirit Novel. 22/23 critical checks passed. Auth, novels, chapters (free first + lock/unlock), posts, guilds (create + prize-pool + quest), payments create-order, cashout (200 SC min, validation, admin approve), and admin endpoints all working. Only blocker: /api/ai/assist returns 500 due to Emergent LLM budget exceeded.",
+  "tested_scope": ["backend", "auth", "integration"],
+  "passed": [
+    "GET /api/economy/config (5 reader_levels, 9 writer_levels, guild_cost_sc=500)",
+    "POST /api/auth/login admin (role=admin, spirit_coins=1000000) - returns token field (not access_token)",
+    "POST /api/auth/register new reader (200 starter SC)",
+    "POST /api/auth/register admin email duplicate -> 400",
+    "GET /api/novels (6 seeded with covers)",
+    "GET /api/novels?genre=Fantasy filter works",
+    "GET /api/novels/{id} returns chapters list",
+    "POST /api/novels/{id}/like and /follow toggles",
+    "GET /api/chapters/{first_id} returns content (free first chapter)",
+    "GET /api/chapters/{locked_id} returns locked=true, content=null",
+    "POST /api/chapters/{id}/unlock deducts SC, returns content; double-unlock no re-charge",
+    "POST /api/novels and POST /api/novels/{id}/chapters (admin)",
+    "POST /api/posts discussion (any user)",
+    "POST /api/posts editor_post by non-admin -> 403",
+    "POST /api/guilds (debits 500 SC)",
+    "POST /api/guilds/{gid}/prize-pool (requires {amount, title})",
+    "POST /api/guilds/{gid}/quest",
+    "POST /api/payments/create-order returns {order_id, amount, coins, key_id}",
+    "POST /api/payments/cashout with {sc_amount, upi_or_account} >=200 SC works",
+    "POST /api/payments/cashout < 200 SC -> 400 'Minimum 200 SC'",
+    "GET /api/admin/stats, /api/admin/cashouts, /api/admin/users (admin-only)",
+    "POST /api/admin/cashouts/{id}/approve sets status=paid",
+    "GET /api/ai/recommendations returns dict with recommendations"
+  ],
+  "failed": [
+    {
+      "area": "POST /api/ai/assist",
+      "issue": "Returns 500: 'litellm.BadRequestError: OpenAIException - Budget has been exceeded! Current cost: 0.0, Max budget: 0.0' on EMERGENT_LLM_KEY. AI text-generation calls (grammar/plot/continue/summary) cannot complete.",
+      "evidence": "POST /api/ai/assist body={mode:'grammar',text:'He go to school yesterday.'} -> 500 with budget exceeded message from litellm",
+      "priority": "HIGH"
+    }
+  ],
+  "notes": [
+    "Login/register response uses 'token' field, NOT 'access_token'. Frontend integration must use j.token.",
+    "/payments/verify NOT tested with signature (per request, real Razorpay keys configured; mock signature would fail = expected).",
+    "GET /api/ai/recommendations returned 200 despite the LLM budget issue (likely falls back without ai_note when LLM call fails)."
+  ],
+  "action_items": [
+    "Increase/refresh EMERGENT_LLM_KEY budget so /api/ai/assist works (currently Max budget: 0.0). Confirm key is provisioned with credits or use a different key.",
+    "Optional: align auth response field name to 'access_token' if frontend expects that; currently it is 'token'."
+  ],
+  "success_rate": {"backend": "96%", "frontend": "n/a"},
+  "retest_needed": true,
+  "full_testing_deferred": true
+}
