@@ -21,6 +21,7 @@ export default function WriterHall() {
 
   useEffect(()=>{
     if (!user) { nav("/auth"); return; }
+    if (user.role !== "admin" && !user.is_writer) { nav("/writer/apply"); return; }
     api.get("/novels").then(({data})=> setMyNovels(data.filter(n=>n.author_id===user.id)));
   },[user]);
 

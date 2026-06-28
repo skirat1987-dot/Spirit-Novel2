@@ -2,7 +2,7 @@ from fastapi import FastAPI, APIRouter, HTTPException, Depends, Header
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
-import os, logging, uuid, bcrypt, jwt, razorpay, hmac, hashlib, asyncio
+import os, logging, uuid, bcrypt, jwt, razorpay, hmac, hashlib, asyncio, random, resend
 from pathlib import Path
 from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional, Literal
@@ -25,6 +25,12 @@ try:
     rz_client = razorpay.Client(auth=(os.environ['RAZORPAY_KEY_ID'], os.environ['RAZORPAY_KEY_SECRET']))
 except Exception:
     rz_client = None
+
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY')
+SENDER_EMAIL = os.environ.get('SENDER_EMAIL', 'onboarding@resend.dev')
+TERMS_PDF_URL = os.environ.get('TERMS_PDF_URL', '')
+if RESEND_API_KEY:
+    resend.api_key = RESEND_API_KEY
 
 app = FastAPI(title="Spirit Novel API")
 api = APIRouter(prefix="/api")
@@ -143,11 +149,33 @@ class AIAssistIn(BaseModel):
     text: str
     mode: Literal["grammar", "plot", "continue", "summary"] = "grammar"
 
+class SendOtpIn(BaseModel):
+    email: EmailStr
+    purpose: Literal["register", "writer_kyc"] = "register"
+
+class VerifyOtpIn(BaseModel):
+    email: EmailStr
+    code: str
+    purpose: Literal["register", "writer_kyc"] = "register"
+
+class WriterApplyIn(BaseModel):
+    legal_name: str
+    mobile_no: str
+    id_type: Literal["aadhaar", "pan", "voter"]
+    id_number: str
+    id_photo_b64: str           # data URL or raw base64 of ID document
+    selfie_b64: Optional[str] = None
+    terms_accepted: bool
+
 # ---------- AUTH ----------
 @api.post("/auth/register")
 async def register(data: RegisterIn):
     existing = await db.users.find_one({"email": data.email.lower()})
     if existing: raise HTTPException(400, "Email already registered")
+    # Require verified email OTP and T&C acceptance
+    otp_row = await db.otps.find_one({"email": data.email.lower(), "purpose": "register", "verified": True})
+    if not otp_row:
+        raise HTTPException(400, "Email not verified. Please complete OTP verification first.")
     uid = str(uuid.uuid4())
     is_admin = data.email.lower() == ADMIN_EMAIL.lower()
     user = {
@@ -157,10 +185,12 @@ async def register(data: RegisterIn):
         "reader_level": 1, "writer_level": 0,
         "spirit_coins": 200 if not is_admin else 100000,
         "stats": {"views": 0, "likes": 0, "followers": 0, "reads": 0, "teaching_sessions": 0},
-        "is_writer": False,
+        "is_writer": False, "email_verified": True,
+        "terms_accepted_at": now_iso(),
         "created_at": now_iso(),
     }
     await db.users.insert_one(user)
+    await db.otps.delete_many({"email": data.email.lower(), "purpose": "register"})
     user.pop("password", None); user.pop("_id", None)
     return {"token": make_token(uid, user["role"]), "user": user}
 
@@ -179,6 +209,99 @@ async def me(user = Depends(get_current_user)):
 @api.post("/auth/become-writer")
 async def become_writer(user = Depends(get_current_user)):
     await db.users.update_one({"id": user["id"]}, {"$set": {"is_writer": True, "writer_level": 1}})
+    return {"ok": True}
+
+# ---------- OTP (Email) ----------
+def _otp_html(code: str):
+    return f"""<div style="font-family:Arial,sans-serif;background:#070A13;color:#F3F4F6;padding:40px;border-radius:12px;max-width:480px;margin:auto">
+    <h1 style="font-family:'Georgia',serif;color:#D4AF37;letter-spacing:-0.5px;margin:0 0 16px">Spirit Novel Academy</h1>
+    <p style="color:#9CA3AF;margin:0 0 24px">Your one-time verification cipher:</p>
+    <div style="background:#1A1F2D;border:1px solid #D4AF37;border-radius:12px;padding:24px;text-align:center;font-size:42px;letter-spacing:14px;color:#D4AF37;font-weight:700">{code}</div>
+    <p style="color:#6B7280;margin:24px 0 0;font-size:12px">This code expires in 10 minutes. Never share it with anyone.</p>
+    </div>"""
+
+@api.post("/auth/send-otp")
+async def send_otp(data: SendOtpIn):
+    email = data.email.lower()
+    code = f"{random.randint(0, 999999):06d}"
+    rec = {"email": email, "code": code, "purpose": data.purpose,
+           "verified": False, "expires_at": (datetime.now(timezone.utc) + timedelta(minutes=10)).isoformat(),
+           "ts": now_iso()}
+    await db.otps.delete_many({"email": email, "purpose": data.purpose})
+    await db.otps.insert_one(rec)
+    sent = False; debug_code = None
+    if RESEND_API_KEY:
+        try:
+            params = {"from": SENDER_EMAIL, "to": [email],
+                      "subject": "Your Spirit Novel verification code",
+                      "html": _otp_html(code)}
+            await asyncio.to_thread(resend.Emails.send, params)
+            sent = True
+        except Exception as e:
+            logging.warning(f"Resend failed: {e} — falling back to dev OTP")
+            debug_code = code
+    else:
+        debug_code = code
+    return {"ok": True, "sent": sent, "dev_code": debug_code, "expires_in_sec": 600}
+
+@api.post("/auth/verify-otp")
+async def verify_otp(data: VerifyOtpIn):
+    email = data.email.lower()
+    row = await db.otps.find_one({"email": email, "purpose": data.purpose, "code": data.code})
+    if not row: raise HTTPException(400, "Invalid code")
+    if datetime.fromisoformat(row["expires_at"]) < datetime.now(timezone.utc):
+        raise HTTPException(400, "Code expired")
+    await db.otps.update_one({"_id": row["_id"]}, {"$set": {"verified": True, "verified_at": now_iso()}})
+    return {"ok": True, "verified": True}
+
+@api.get("/terms")
+async def terms():
+    return {"pdf_url": TERMS_PDF_URL}
+
+# ---------- WRITER KYC ----------
+@api.post("/writer/apply")
+async def writer_apply(data: WriterApplyIn, user = Depends(get_current_user)):
+    if not data.terms_accepted: raise HTTPException(400, "You must accept the Terms & Conditions")
+    otp_row = await db.otps.find_one({"email": user["email"], "purpose": "writer_kyc", "verified": True})
+    if not otp_row: raise HTTPException(400, "Please verify your email OTP for KYC first")
+    existing = await db.writer_apps.find_one({"user_id": user["id"], "status": {"$in": ["pending", "approved"]}})
+    if existing: raise HTTPException(400, f"Application already {existing['status']}")
+    app_doc = {
+        "id": str(uuid.uuid4()), "user_id": user["id"], "user_email": user["email"],
+        "user_name": user["display_name"], "legal_name": data.legal_name,
+        "mobile_no": data.mobile_no, "id_type": data.id_type, "id_number": data.id_number,
+        "id_photo_b64": data.id_photo_b64, "selfie_b64": data.selfie_b64,
+        "terms_accepted_at": now_iso(), "status": "pending",
+        "submitted_at": now_iso(),
+    }
+    await db.writer_apps.insert_one(app_doc)
+    await db.otps.delete_many({"email": user["email"], "purpose": "writer_kyc"})
+    return {"ok": True, "application_id": app_doc["id"], "status": "pending"}
+
+@api.get("/writer/my-application")
+async def my_application(user = Depends(get_current_user)):
+    app = await db.writer_apps.find_one({"user_id": user["id"]}, {"_id": 0, "id_photo_b64": 0, "selfie_b64": 0}, sort=[("submitted_at", -1)])
+    return app or {"status": "none"}
+
+@api.get("/admin/writer-applications")
+async def admin_writer_apps(status: Optional[str] = None, user = Depends(require_admin)):
+    flt = {"status": status} if status else {}
+    return await db.writer_apps.find(flt, {"_id": 0}).sort("submitted_at", -1).to_list(500)
+
+@api.post("/admin/writer-applications/{aid}/approve")
+async def approve_writer(aid: str, user = Depends(require_admin)):
+    app = await db.writer_apps.find_one({"id": aid})
+    if not app: raise HTTPException(404)
+    await db.writer_apps.update_one({"id": aid}, {"$set": {"status": "approved", "reviewed_at": now_iso(), "reviewer_id": user["id"]}})
+    await db.users.update_one({"id": app["user_id"]}, {"$set": {"is_writer": True, "writer_level": 1, "kyc": {
+        "legal_name": app["legal_name"], "mobile_no": app["mobile_no"],
+        "id_type": app["id_type"], "id_verified": True}}})
+    return {"ok": True}
+
+@api.post("/admin/writer-applications/{aid}/reject")
+async def reject_writer(aid: str, data: dict, user = Depends(require_admin)):
+    await db.writer_apps.update_one({"id": aid}, {"$set": {"status": "rejected",
+        "reviewed_at": now_iso(), "reviewer_id": user["id"], "reason": data.get("reason","")}})
     return {"ok": True}
 
 # ---------- LEVELS / ECONOMY META ----------
@@ -201,6 +324,8 @@ async def list_novels(genre: Optional[str] = None, q: Optional[str] = None):
 
 @api.post("/novels")
 async def create_novel(data: NovelIn, user = Depends(get_current_user)):
+    if user["role"] != "admin" and not user.get("is_writer"):
+        raise HTTPException(403, "Submit and get your writer application approved before publishing.")
     nid = str(uuid.uuid4())
     novel = {
         "id": nid, "author_id": user["id"], "author_name": user["display_name"],

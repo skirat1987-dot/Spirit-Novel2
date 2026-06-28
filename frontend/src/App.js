@@ -10,6 +10,7 @@ import Library from "./pages/Library";
 import NovelDetail from "./pages/NovelDetail";
 import Reader from "./pages/Reader";
 import WriterHall from "./pages/WriterHall";
+import WriterApply from "./pages/WriterApply";
 import Community from "./pages/Community";
 import Guilds from "./pages/Guilds";
 import Wallet from "./pages/Wallet";
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="/novel/:id" element={<NovelDetail />} />
             <Route path="/read/:id" element={<Reader />} />
             <Route path="/writer" element={<WriterHall />} />
+            <Route path="/writer/apply" element={<WriterApply />} />
             <Route path="/community" element={<Community />} />
             <Route path="/guilds" element={<Guilds />} />
             <Route path="/wallet" element={<Wallet />} />

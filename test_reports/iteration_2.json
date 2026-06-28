@@ -1,0 +1,36 @@
+{
+  "summary": "Iteration 2 backend smoke test for new T&C + OTP + Writer KYC + admin approve/reject + novel gating. All 20 targeted checks passed against the public REACT_APP_BACKEND_URL. Resend sandbox dev_code fallback confirmed.",
+  "tested_scope": ["backend", "auth", "integration"],
+  "passed": [
+    "GET /api/terms returns {pdf_url}",
+    "POST /api/auth/send-otp purpose=register returns {ok:true, dev_code:6digit}",
+    "POST /api/auth/verify-otp wrong code -> 400",
+    "POST /api/auth/verify-otp correct code -> {verified:true}",
+    "Second verify-otp call still returns verified:true (idempotent on verified row)",
+    "POST /api/auth/register WITHOUT verified OTP -> 400 'Email not verified'",
+    "POST /api/auth/register WITH verified OTP succeeds (returns token)",
+    "POST /api/writer/apply without writer_kyc verified OTP -> 400",
+    "POST /api/auth/send-otp purpose=writer_kyc returns dev_code",
+    "POST /api/auth/verify-otp writer_kyc -> verified:true",
+    "POST /api/writer/apply with verified writer_kyc OTP + terms_accepted + id_photo_b64 -> status=pending",
+    "GET /api/writer/my-application returns pending app WITHOUT id_photo_b64 / selfie_b64 fields",
+    "POST /api/novels by reader (non-writer, non-admin) -> 403",
+    "Admin login (Sdkirar1987@gmail.com) returns token",
+    "GET /api/admin/writer-applications lists pending app and INCLUDES id_photo_b64 (admin visibility)",
+    "POST /api/admin/writer-applications/{aid}/approve -> 200",
+    "GET /api/auth/me after approval reflects is_writer:true and writer_level:1",
+    "Approved writer can POST /api/novels (200)",
+    "POST /api/admin/writer-applications/{aid}/reject body {reason:'blurry'} -> 200",
+    "Rejected application stored with status=rejected and reason='blurry' (visible via /writer/my-application)"
+  ],
+  "failed": [],
+  "action_items": [],
+  "notes": [
+    "Register body field is 'display_name' (not 'name'). Writer apply field is 'mobile_no' (not 'mobile'). Frontend should use these exact names.",
+    "Resend test sandbox cannot deliver to arbitrary emails; backend returns dev_code in response which is correctly used by tests (acceptable MOCKED fallback).",
+    "AI assist still 402/500 due to EMERGENT_LLM_KEY budget=0; intentionally not re-tested per request."
+  ],
+  "success_rate": {"backend": "100%", "frontend": "n/a"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}
