@@ -2,7 +2,7 @@ from fastapi import FastAPI, APIRouter, HTTPException, Depends, Header
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
-import os, logging, uuid, bcrypt, jwt, razorpay, hmac, hashlib, asyncio, random, resend
+import os, logging, uuid, bcrypt, jwt, razorpay, hmac, hashlib, asyncio, secrets, resend
 from pathlib import Path
 from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional, Literal
@@ -223,7 +223,7 @@ def _otp_html(code: str):
 @api.post("/auth/send-otp")
 async def send_otp(data: SendOtpIn):
     email = data.email.lower()
-    code = f"{random.randint(0, 999999):06d}"
+    code = f"{secrets.randbelow(1_000_000):06d}"
     rec = {"email": email, "code": code, "purpose": data.purpose,
            "verified": False, "expires_at": (datetime.now(timezone.utc) + timedelta(minutes=10)).isoformat(),
            "ts": now_iso()}

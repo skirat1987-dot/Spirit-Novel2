@@ -1,0 +1,20 @@
+{
+  "summary": "Backend regression sweep after switching OTP generation from random.randint to secrets.randbelow, plus AuthContext useMemo/useCallback refactor and Library.jsx catch logging. All 6 requested regression checks passed. No behavioural change observed.",
+  "tested_scope": ["backend", "auth", "integration"],
+  "passed": [
+    "POST /api/auth/send-otp returns {ok:true, dev_code:<6-digit string>} (got '922016', and second run '098514' confirming leading-zero padding works after secrets.randbelow switch)",
+    "POST /api/auth/verify-otp with correct dev_code -> {ok:true, verified:true} (HTTP 200)",
+    "POST /api/auth/verify-otp with wrong code '000000' -> {detail:'Invalid code'} (HTTP 400)",
+    "POST /api/auth/login admin (Sdkirar1987@gmail.com / Deepti@1987) -> HTTP 200 with JWT token + user.role='admin', reader_level=5, writer_level=9",
+    "GET /api/novels -> HTTP 200, returns seeded novels array",
+    "GET /api/economy/config -> HTTP 200 with reader_levels=5 and writer_levels=9 (counts match spec)",
+    "Full register flow: send-otp -> verify-otp -> POST /api/auth/register issues JWT + creates reader user with 200 starter spirit_coins and email_verified=true",
+    "GET /api/auth/me with newly issued JWT -> HTTP 200, returns correct user profile"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "100% (8/8 regression checks)", "frontend": "not tested (skipped per request)"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "notes": "Frontend changes (Library.jsx catch log, AuthContext useMemo/useCallback) were not exercised per testing_type='backend only'. Writer apply+approve flow was only spot-checked indirectly via admin login success (was 20/20 in iteration 2). Resend sandbox fallback returning dev_code is MOCKED as expected."
+}

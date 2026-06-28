@@ -23,7 +23,8 @@ export default function Library() {
   const getRec = async () => {
     if (!user) return;
     setRecLoading(true);
-    try { const { data } = await api.get("/ai/recommendations"); setRec(data); } catch {}
+    try { const { data } = await api.get("/ai/recommendations"); setRec(data); }
+    catch (e) { console.error("AI recommendations failed:", e); }
     setRecLoading(false);
   };
 
