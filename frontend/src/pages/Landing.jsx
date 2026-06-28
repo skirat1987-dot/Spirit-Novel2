@@ -2,17 +2,17 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { BookOpen, PenSquare, Users, Coins, ChevronRight, Sparkles, Star, Shield } from "lucide-react";
 
-const HERO_IMG = "https://images.unsplash.com/photo-1519791883288-dc8bd696e667?auto=format&fit=crop&w=1920&q=70";
-const LIB = "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1200&q=70";
-const WR = "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=70";
-const CH = "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=1200&q=70";
-const TH = "https://images.unsplash.com/photo-1518709268805-4e9042af2176?auto=format&fit=crop&w=1200&q=70";
+const HERO_IMG = "https://customer-assets.emergentagent.com/job_book-guild-1/artifacts/ph407qfw_Towerofhonor.png";
+const LIB = "https://customer-assets.emergentagent.com/job_book-guild-1/artifacts/5sf86mn5_Library.png";
+const WR = "https://customer-assets.emergentagent.com/job_book-guild-1/artifacts/0sttcoqt_Writerhall.png";
+const CH = "https://customer-assets.emergentagent.com/job_book-guild-1/artifacts/8a1ua5vs_Acommunitythatfeelslikehome.png";
+const TH = "https://customer-assets.emergentagent.com/job_book-guild-1/artifacts/cxi2vw8c_Discussionhall.png";
 
 const pillars = [
-  { img: LIB, tag: "Tome Vault", title: "Grand Library", desc: "Thousands of magical stories across genres. Unlock chapters with Spirit Coins or read free first-chapters.", to: "/library" },
-  { img: WR, tag: "9 Mastery Tiers", title: "Writer Hall", desc: "Forge worlds with the AI-assisted scribe. Earn 10%–50% revenue share as you ascend from Student to Saint.", to: "/writer" },
-  { img: CH, tag: "Guild System", title: "Community Hall", desc: "Editor posts, mentor teaching sessions, and reader discussions. The academy is alive.", to: "/community" },
-  { img: TH, tag: "Secret Vault", title: "Spirit Coin Exchange", desc: "Purchase Spirit Coins in INR (Razorpay) and cash out writer earnings to your account.", to: "/wallet" },
+  { img: LIB, tag: "Library", title: "Library", desc: "Thousands of stories across genres. Unlock chapters with Spirit Coins or read the free first chapter.", to: "/library" },
+  { img: WR, tag: "9 Writer Tiers", title: "Writer Studio", desc: "Beautiful editor with AI assist. Earn 10%–50% revenue share as you grow from Tier 1 to Tier 9.", to: "/writer" },
+  { img: CH, tag: "Community", title: "Lounge", desc: "Editor announcements, mentor sessions, and open reader discussions — all in one place.", to: "/community" },
+  { img: TH, tag: "Exchange", title: "Spirit Coin Wallet", desc: "Purchase Spirit Coins in INR via Razorpay; writers cash out earnings straight to UPI or bank.", to: "/wallet" },
 ];
 
 export default function Landing() {
@@ -27,21 +27,21 @@ export default function Landing() {
         <div className="relative max-w-7xl mx-auto px-6 pt-24 pb-32 md:pt-32 md:pb-44">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full sn-glass text-xs uppercase tracking-[0.2em] text-[#D4AF37]" data-testid="hero-tag">
-              <Sparkles className="w-3.5 h-3.5"/> The Magical Academy of Storytelling
+              <Sparkles className="w-3.5 h-3.5"/> Read · Write · Earn
             </div>
             <h1 className="mt-6 text-5xl md:text-7xl font-[Cormorant_Garamond] leading-[0.95] tracking-tighter">
               Read. Write. <span className="text-[#D4AF37]">Ascend.</span>
             </h1>
             <p className="mt-6 text-lg text-gray-300 max-w-2xl leading-relaxed">
-              Embark on a mythical journey. Read thousands of web novels, draft your saga, and earn Spirit Coins inside
-              the floating Spirit-Novel Academy.
+              A modern platform for novel readers and writers. Readers unlock chapters with Spirit Coins,
+              writers earn them and cash out to UPI or bank. Simple, secure, fair.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
               <Link to="/library" className="sn-btn-gold inline-flex items-center gap-2" data-testid="hero-read-now">
                 <BookOpen className="w-4 h-4"/> Enter Library
               </Link>
               <Link to="/auth" className="sn-btn-ghost inline-flex items-center gap-2" data-testid="hero-join">
-                Join the Academy <ChevronRight className="w-4 h-4"/>
+                Create account <ChevronRight className="w-4 h-4"/>
               </Link>
             </div>
             <div className="mt-12 flex items-center gap-8 text-sm text-gray-400">
@@ -57,8 +57,8 @@ export default function Landing() {
       <section className="max-w-7xl mx-auto px-6 py-24">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-14">
           <div>
-            <div className="text-xs uppercase tracking-[0.2em] text-[#10B981]">Spirit Novel Provides</div>
-            <h2 className="mt-2 text-4xl md:text-5xl font-[Cormorant_Garamond] tracking-tight">Four pillars of the academy</h2>
+            <div className="text-xs uppercase tracking-[0.2em] text-[#10B981]">What you get</div>
+            <h2 className="mt-2 text-4xl md:text-5xl font-[Cormorant_Garamond] tracking-tight">Four pillars of Spirit Novel</h2>
           </div>
           <p className="text-gray-400 max-w-md">A unified world for readers, writers, mentors and guilds — bound by one secure currency.</p>
         </div>

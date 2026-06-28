@@ -5,9 +5,9 @@ import { BookOpen, PenSquare, Users, Coins, Trophy, ShieldCheck, LogOut, Sparkle
 
 const nav = [
   { to: "/library", label: "Library", icon: BookOpen },
-  { to: "/writer", label: "Writer Hall", icon: PenSquare },
-  { to: "/community", label: "Community", icon: Users },
-  { to: "/guilds", label: "Guilds", icon: Trophy },
+  { to: "/writer", label: "Writer Studio", icon: PenSquare },
+  { to: "/community", label: "Lounge", icon: Users },
+  { to: "/guilds", label: "Clubs", icon: Trophy },
   { to: "/wallet", label: "Wallet", icon: Coins },
 ];
 
@@ -49,7 +49,7 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link to="/auth" className="sn-btn-ghost" data-testid="nav-login">Enter Academy</Link>
+              <Link to="/auth" className="sn-btn-ghost" data-testid="nav-login">Sign in</Link>
             </>
           )}
         </div>
