@@ -454,6 +454,9 @@ async def ai_assist(data: AIAssistIn, user = Depends(get_current_user)):
         return {"result": out}
     except Exception as e:
         logging.exception("AI assist failed")
+        msg = str(e)
+        if "Budget" in msg or "budget" in msg:
+            raise HTTPException(402, "AI budget exhausted — add balance under Profile → Universal Key → Add Balance to enable AI features.")
         raise HTTPException(500, f"AI error: {e}")
 
 @api.get("/ai/recommendations")
