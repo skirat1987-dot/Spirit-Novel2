@@ -1,0 +1,108 @@
+{
+  "theme": "dark",
+  "archetype": "5 (Luxury / Cinematic / Moody Dark)",
+  "design_philosophy": "A magical fantasy academy, cinematic and immersive. Combining deep midnight aesthetics with luminous magical accents (gold, emerald). Avoid flat darkness; rely on glassmorphism, textures, and depth. This should feel like exploring a secret magical world. Everything relates back to the Spirit-Novel Academy.",
+  "typography": {
+    "fonts": {
+      "headings": "Cormorant Garamond",
+      "body": "Outfit",
+      "mono": "IBM Plex Mono"
+    },
+    "scale": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tighter leading-none",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight",
+      "h3": "text-xl sm:text-2xl tracking-tight",
+      "h4": "text-lg sm:text-xl",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm",
+      "overline": "text-xs uppercase tracking-[0.2em]"
+    }
+  },
+  "colors": {
+    "background": {
+      "main": "#070A13",
+      "surface": "#121620",
+      "surface_elevated": "#1A1F2D"
+    },
+    "text": {
+      "primary": "#F3F4F6",
+      "secondary": "#9CA3AF",
+      "muted": "#6B7280"
+    },
+    "brand": {
+      "spirit_coin": "#D4AF37",
+      "magic_glow": "#10B981",
+      "crimson_alert": "#991B1B",
+      "indigo_accent": "#3730A3"
+    }
+  },
+  "components": {
+    "surfaces": {
+      "glassmorphism": "backdrop-blur-xl bg-white/5 border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.12)]",
+      "cards": "bg-[#121620] border border-white/5 rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-white/20",
+      "tracing_beam_card": "relative overflow-hidden bg-[#1A1F2D] rounded-2xl p-8 border border-white/10 [mask-image:linear-gradient(to_bottom,white,transparent)]"
+    },
+    "buttons": {
+      "primary": "bg-[#D4AF37] text-black font-semibold rounded-full px-6 py-3 transition-colors hover:bg-[#F59E0B]",
+      "secondary": "backdrop-blur-md bg-white/10 text-white border border-white/20 rounded-full px-6 py-3 transition-all hover:bg-white/20 hover:text-white",
+      "outline": "border border-[#D4AF37] text-[#D4AF37] rounded-full px-6 py-3 transition-all hover:bg-[#D4AF37] hover:text-black"
+    }
+  },
+  "layout_and_spacing": {
+    "spacing_scale": "Generous spacing philosophy (p-8, p-12, p-16) for immersive feel.",
+    "grid_modes": {
+      "academy_showcase": "Mode A (Tetris Grid) - grid-cols-1 md:grid-cols-12 gap-8 with overlapping asymmetrical shapes.",
+      "dashboard_writer": "Mode B (Control Room Grid) - Dense, structured data grid with sharp borders and glass surfaces."
+    }
+  },
+  "media": {
+    "images": [
+      {
+        "category": "hero_background",
+        "url": "https://customer-assets.emergentagent.com/job_7d5ae970-7eb6-4f65-a986-d5b4fe6b7f4c/artifacts/upscalemedia-transformed.png",
+        "description": "Magical Academy Landscape"
+      },
+      {
+        "category": "grand_library",
+        "url": "https://customer-assets.emergentagent.com/job_7d5ae970-7eb6-4f65-a986-d5b4fe6b7f4c/artifacts/Library.png",
+        "description": "Grand Library"
+      },
+      {
+        "category": "writer_hall",
+        "url": "https://customer-assets.emergentagent.com/job_7d5ae970-7eb6-4f65-a986-d5b4fe6b7f4c/artifacts/Writerhall.png",
+        "description": "Writer Hall"
+      },
+      {
+        "category": "community_hall",
+        "url": "https://customer-assets.emergentagent.com/job_7d5ae970-7eb6-4f65-a986-d5b4fe6b7f4c/artifacts/Acommunitythatfeelslikehome.png",
+        "description": "Community Hall"
+      },
+      {
+        "category": "tower_of_honor",
+        "url": "https://customer-assets.emergentagent.com/job_7d5ae970-7eb6-4f65-a986-d5b4fe6b7f4c/artifacts/Towerofhonor.png",
+        "description": "Tower of Honor / Spirit Coin Exchange"
+      },
+      {
+        "category": "book_cover_1",
+        "url": "https://images.unsplash.com/photo-1730451309552-44e5690629dd?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwzfHxmYW50YXN5JTIwYm9vayUyMGNvdmVyfGVufDB8fHx8MTc4MjYxNDM0NHww&ixlib=rb-4.1.0&q=85",
+        "description": "Fantasy Book Cover - Fourth Wing"
+      },
+      {
+         "category": "book_cover_2",
+         "url": "https://images.pexels.com/photos/1791741/pexels-photo-1791741.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+         "description": "Magical Book Cover with fairy lights"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Use pure HTML and Tailwind for marketing/landing pages. Do not use Shadcn 'Card' for the homepage, use raw divs to achieve the Tetris Grid.",
+    "For the premium reading interface, use Shadcn slider for font-size and toggle for dark/sepia themes, ensure it has a glassmorphism toolbar.",
+    "Implement Lucide-react for all iconography (default choice, already installed).",
+    "Avoid purple (#9D4CDD) and teal (#1B93A4). Use Midnight Indigo (#070A13), Spirit Gold (#D4AF37), and Emerald (#10B981) instead.",
+    "Ensure all interactive elements have data-testid attributes for testing.",
+    "Implement framer-motion for smooth page transitions and hover effects on magical cards.",
+    "The currency is Spirit Coin (purchasable with INR ₹). Reader levels: Beginner to Scholar (5 levels). Writer levels: Student to Saint (9 levels). Saint level requirements: 10M views, 1M likes, 2M followers, 1 month teaching.",
+    "Guild formation requires 500 Spirit Coins.",
+    "Use the provided image URLs exactly as they are without modification."
+  ]
+}
